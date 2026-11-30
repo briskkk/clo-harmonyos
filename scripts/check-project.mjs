@@ -94,7 +94,15 @@ test('window background is set only after the page loads', () => {
   assert.match(ability, /WINDOW_STATE_ABNORMAL = 1300002/);
   const colorCall = ability.slice(colorAt, ability.indexOf('onWindowStageDestroy'));
   assert.match(colorCall, /isWindowStateAbnormal/);
-  assert.match(colorCall, /throw error/);
+  assert.match(colorCall, /const error: BusinessError = caught as BusinessError/);
+  assert.match(colorCall, /const failure: Error = error as Error/);
+  assert.match(colorCall, /throw failure/);
+  assert.doesNotMatch(colorCall, /throw error/);
+  assert.doesNotMatch(colorCall, /throw caught/);
+  const guardAt = colorCall.indexOf('isWindowStateAbnormal');
+  const logAt = colorCall.indexOf('Failed to set the window background color');
+  const throwAt = colorCall.indexOf('throw failure');
+  assert.ok(guardAt > 0 && logAt > guardAt && throwAt > logAt, '1300002 is logged and is not rethrown');
   assert.doesNotMatch(colorCall, /loadContent/);
 });
 

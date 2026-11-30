@@ -8,9 +8,8 @@ const TAG = 'FamilyWealth';
 const WINDOW_BACKGROUND_COLOR = '#F3EFE7';
 const WINDOW_STATE_ABNORMAL = 1300002;
 
-function isWindowStateAbnormal(error: Object): boolean {
-  const coded = error as BusinessError;
-  return coded.code === WINDOW_STATE_ABNORMAL;
+function isWindowStateAbnormal(error: BusinessError): boolean {
+  return error.code === WINDOW_STATE_ABNORMAL;
 }
 
 export default class EntryAbility extends UIAbility {
@@ -38,12 +37,14 @@ export default class EntryAbility extends UIAbility {
       try {
         const mainWindow = windowStage.getMainWindowSync();
         mainWindow.setWindowBackgroundColor(WINDOW_BACKGROUND_COLOR);
-      } catch (error) {
-        if (!isWindowStateAbnormal(error as Object)) {
-          throw error;
+      } catch (caught) {
+        const error: BusinessError = caught as BusinessError;
+        if (isWindowStateAbnormal(error)) {
+          hilog.error(DOMAIN, TAG, 'Failed to set the window background color. Cause: %{public}s', JSON.stringify(error));
+          return;
         }
-        hilog.error(DOMAIN, TAG, 'Failed to set the window background color. Cause: %{public}s', JSON.stringify(error));
-        return;
+        const failure: Error = error as Error;
+        throw failure;
       }
       hilog.info(DOMAIN, TAG, 'Succeeded in setting the window background color.');
     });
