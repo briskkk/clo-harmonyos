@@ -1,0 +1,36 @@
+{
+  "color": [
+    {
+      "name": "start_window_background",
+      "value": "#F3EFE7"
+    },
+    {
+      "name": "page_background",
+      "value": "#F3EFE7"
+    },
+    {
+      "name": "card",
+      "value": "#FFFCF7"
+    },
+    {
+      "name": "ink",
+      "value": "#1F1A17"
+    },
+    {
+      "name": "muted",
+      "value": "#7A726C"
+    },
+    {
+      "name": "line",
+      "value": "#E4DCD2"
+    },
+    {
+      "name": "rise",
+      "value": "#C4313D"
+    },
+    {
+      "name": "fall",
+      "value": "#1F7A45"
+    }
+  ]
+}

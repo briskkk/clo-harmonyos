@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "家庭财富终端"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "查看账本持仓与流水"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "家庭财富终端"
+    }
+  ]
+}

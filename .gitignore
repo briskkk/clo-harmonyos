@@ -1,0 +1,28 @@
+# HarmonyOS / DevEco Studio
+node_modules/
+oh_modules/
+**/node_modules/
+**/oh_modules/
+.preview/
+**/.preview/
+build/
+**/build/
+.hvigor/
+**/.hvigor/
+local.properties
+.idea/
+*.hap
+*.app
+*.har
+*.hsp
+
+# Signing material. Debug certificates stay on the machine that builds the HAP.
+*.p12
+*.p7b
+*.cer
+*.csr
+*.jks
+*.keystore
+
+.DS_Store
+*.log

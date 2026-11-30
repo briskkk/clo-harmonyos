@@ -1,0 +1,1 @@
+# Release builds keep property names. Obfuscation is disabled in build-profile.json5.
