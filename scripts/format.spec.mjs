@@ -1,14 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  beijingDateKey,
+  beijingMonthKey,
   formatBeijing,
   formatCny,
   formatPercentPoints,
+  formatRatio,
   formatPlainAmount,
   formatQuantity,
   formatSignedAmount,
   isDown,
   normalizeBaseUrl,
+  shiftMonthKey,
 } from './format.mjs';
 
 test('groups CNY and keeps the sign', () => {
@@ -28,6 +32,16 @@ test('groups CNY and keeps the sign', () => {
 test('position ratio is converted before percent formatting', () => {
   const ratio = 0.01234;
   assert.equal(formatPercentPoints(ratio * 100), '+1.23%');
+  assert.equal(formatRatio(ratio), '+1.23%');
+  assert.equal(formatRatio(-0.5), '-50.00%');
+});
+
+test('Beijing calendar keys do not follow the device timezone', () => {
+  assert.equal(beijingDateKey(Date.parse('2026-11-30T16:30:00.000Z')), '2026-12-01');
+  assert.equal(beijingMonthKey(Date.parse('2026-11-30T16:30:00.000Z')), '2026-12');
+  assert.equal(shiftMonthKey('2026-12', 1), '2027-01');
+  assert.equal(shiftMonthKey('2026-01', -1), '2025-12');
+  assert.equal(shiftMonthKey('2026-13', 1), '');
 });
 
 test('formats quantity and Beijing time', () => {

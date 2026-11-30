@@ -52,6 +52,10 @@ export function formatSignedAmount(amount) {
   return '+' + grouped;
 }
 
+export function formatRatio(ratio) {
+  return formatPercentPoints(ratio * 100);
+}
+
 export function formatPercentPoints(percentPoints) {
   if (!Number.isFinite(percentPoints)) {
     return '—';
@@ -110,6 +114,40 @@ export function formatBeijing(iso) {
   const hour = pad2(shifted.getUTCHours());
   const minute = pad2(shifted.getUTCMinutes());
   return year + '-' + month + '-' + day + ' ' + hour + ':' + minute;
+}
+
+export function beijingDateKey(ms) {
+  if (!Number.isFinite(ms)) {
+    return '';
+  }
+  const shifted = new Date(ms + 8 * 3600 * 1000);
+  const year = shifted.getUTCFullYear().toString();
+  const month = pad2(shifted.getUTCMonth() + 1);
+  const day = pad2(shifted.getUTCDate());
+  return year + '-' + month + '-' + day;
+}
+
+export function beijingMonthKey(ms) {
+  const date = beijingDateKey(ms);
+  if (date.length < 7) {
+    return '';
+  }
+  return date.substring(0, 7);
+}
+
+export function shiftMonthKey(monthKey, delta) {
+  if (!/^\d{4}-\d{2}$/.test(monthKey) || !Number.isFinite(delta)) {
+    return '';
+  }
+  const year = Number(monthKey.substring(0, 4));
+  const month = Number(monthKey.substring(5, 7));
+  if (!Number.isFinite(year) || !Number.isFinite(month) || month < 1 || month > 12) {
+    return '';
+  }
+  const shifted = new Date(Date.UTC(year, month - 1 + delta, 1));
+  const nextYear = shifted.getUTCFullYear().toString();
+  const nextMonth = pad2(shifted.getUTCMonth() + 1);
+  return nextYear + '-' + nextMonth;
 }
 
 export function normalizeBaseUrl(input) {

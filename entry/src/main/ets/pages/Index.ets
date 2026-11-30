@@ -1,8 +1,12 @@
 import { common } from '@kit.AbilityKit';
 import { AppModel } from '../model/AppModel';
 import { LoginPane } from '../components/LoginPane';
+import { OverviewPane } from '../components/OverviewPane';
 import { HoldingsPane } from '../components/HoldingsPane';
+import { WatchPane } from '../components/WatchPane';
 import { TransactionsPane } from '../components/TransactionsPane';
+import { PositionDetail } from '../components/PositionDetail';
+import { RecordSheet } from '../components/RecordSheet';
 
 @Component
 struct RootBody {
@@ -44,6 +48,17 @@ struct RootBody {
           .alignItems(HorizontalAlign.Start)
           .layoutWeight(1)
 
+          Text('记一笔')
+            .fontSize(14)
+            .fontColor($r('app.color.page_background'))
+            .backgroundColor($r('app.color.ink'))
+            .borderRadius(16)
+            .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+            .margin({ right: 8 })
+            .onClick(() => {
+              this.model.openRecord();
+            })
+
           Text('退出登录')
             .fontSize(14)
             .fontColor($r('app.color.ink'))
@@ -58,16 +73,30 @@ struct RootBody {
 
         Tabs() {
           TabContent() {
+            OverviewPane({ model: this.model })
+          }
+          .tabBar(this.tabLabel('总览', 0))
+          .width('100%')
+          .height('100%')
+
+          TabContent() {
             HoldingsPane({ model: this.model })
           }
-          .tabBar(this.tabLabel('持仓', 0))
+          .tabBar(this.tabLabel('持仓', 1))
+          .width('100%')
+          .height('100%')
+
+          TabContent() {
+            WatchPane({ model: this.model })
+          }
+          .tabBar(this.tabLabel('看盘', 2))
           .width('100%')
           .height('100%')
 
           TabContent() {
             TransactionsPane({ model: this.model })
           }
-          .tabBar(this.tabLabel('流水', 1))
+          .tabBar(this.tabLabel('流水', 3))
           .width('100%')
           .height('100%')
         }
@@ -127,6 +156,12 @@ struct Index {
   build() {
     Stack() {
       RootBody({ model: this.model })
+      if (this.model.detailOpen) {
+        PositionDetail({ model: this.model })
+      }
+      if (this.model.recordOpen) {
+        RecordSheet({ model: this.model })
+      }
     }
     .width('100%')
     .height('100%')

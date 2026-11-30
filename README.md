@@ -4,7 +4,7 @@ Compound Life 的 HarmonyOS NEXT 客户端。界面为简体中文，涨红跌�
 
 应用显示名是「复利生活」。网页默认品牌名是 Compound Life。
 
-这一版只做三件事：登录、查看持仓、查看流水。不在客户端计算资产，不编造持仓，也不提供下单或投资建议。
+这一版在登录之外覆盖总览、持仓详情、看盘和记一笔。数字都来自 CLO WEB 已经算好的接口，客户端不重算净资产、收益或份额，也不编造持仓。生产环境只用服务器返回的真实行情；如果来源标成模拟，界面会标明。
 
 ## 用 DevEco Studio 打开
 
@@ -30,7 +30,7 @@ Compound Life 的 HarmonyOS NEXT 客户端。界面为简体中文，涨红跌�
 
 编写本客户端的云端虚拟机没有 HarmonyOS SDK，也不能签名。这里无法编译、安装或运行 HAP。构建和真机/模拟器运行必须在你自己的 DevEco Studio 里完成。
 
-仓库里的 `node --test scripts/format.spec.mjs scripts/check-project.mjs` 只检查金额格式、地址规则和工程文件是否齐全，不能代替 DevEco 编译。
+仓库里的 `node --test scripts/*.spec.mjs scripts/check-project.mjs` 只检查金额格式、记账请求体、曲线采样、地址规则和工程文件是否齐全，不能代替 DevEco 编译。
 
 ## 数据从哪里来
 
@@ -40,15 +40,32 @@ Compound Life 的 HarmonyOS NEXT 客户端。界面为简体中文，涨红跌�
 | --- | --- |
 | 登录 | `POST /api/auth/login` |
 | 退出 | `POST /api/auth/logout` |
-| 总览与持仓 | `GET /api/mobile/summary` |
+| 总览 | `GET /api/mobile/summary` |
+| 财富轨迹 | `GET /api/assets` 的快照曲线；没有快照时才看 `GET /api/monthly-trend?months=12` 里非 0 的月份 |
+| 持仓列表 | `GET /api/positions`；失败时暂时沿用总览里的持仓 |
+| 资产详情 | `GET /api/positions/[assetId]`，再加 `GET /api/prices` 与 `GET /api/intraday` |
+| 看盘 | `GET /api/prices`、`GET /api/intraday?symbols=all`、`GET /api/performance`、`GET /api/mobile/returns-calendar` |
 | 流水 | `GET /api/transactions?limit=50&cursor=` |
+| 记一笔 | `POST /api/transactions`，请求头 `Idempotency-Key` |
 
-持仓市值和当日盈亏使用接口已经算好的人民币数字。总览里的 `dayPct` 是百分数；持仓里的 `dayPnlPct` 是比值，界面显示前会乘 100。流水金额沿用接口原值，响应里没有币种时不标成人民币。
+总览里的 `dayPct` 和 `delta30Pct` 已经是百分数。持仓 `dayPnlPct`、报价 `changePct`、收益曲线和收益日历的涨跌幅是比值，界面显示前会乘 100。流水金额沿用接口原值。分时点是行情源价格，不在手机上换汇。
 
-未登录时只显示登录页。登录后如果账本没有可展示的持仓或流水，界面显示空状态，不会填示例持仓。总览请求失败时显示错误和重试，不用 0 假装没有资产。缺名称或市值的记录会被隐藏，并说明隐藏了多少条。
+未登录时只显示登录页。账本没有持仓、流水、报价或快照时显示空状态，不填示例数据。请求失败时显示服务器返回的错误和重试，不用 0 假装没有资产。缺名称或市值的记录会被隐藏，并说明隐藏了多少条。
+
+记一笔和网页共用交易服务。应用生成 UUID 作为幂等键；同一次提交（请求体相同）在成功前一直复用，成功或收到 409 后才换新键。内容改了就是另一笔，使用新键。买入或卖出的金额可以留空，这时按数量 × 单价四舍五入到分，和网页录入同一条规则。待确认的基金申购只提交金额和用户填写的净值日，不在手机上估算份额。
 
 行情以服务端返回的 `source` 为准。置信度低于 50 时标注「低置信估算」。
 
-## 这一版不包括
+## 这一版还不包括
 
-下单、投资建议、内容或社交功能，以及任何对 CLO WEB、Mac、iOS 仓库的修改。
+相对 `docs/mobile-app/APP_PLAN.md`，这些还没做：
+
+- 改密码、家庭切换、偏好和邀请。
+- 服务端没有「全部资产」列表接口。记一笔只能选持仓和已加载流水里出现过的资产，选不到从未入账的标的，也选不到没出现过的现金资产。
+- 总览不返回资金账户名称。现金联动只提交开关，由服务器按账户配置处理。
+- 基金 15:00 净值日、预计确认日、参考份额、费率和赎回到账日仍由服务器或用户自己填，手机不重算。
+- 卖出不在手机上按账户拦截可卖份额。详情里的可用数量是合并持仓。
+- `/api/performance` 只提供全区间，没有周、月、季预设。
+- FIRE、复盘、对账、基金净值确认和公司行为。
+
+也不做下单、投资建议，以及任何对 CLO WEB、Mac、iOS 仓库的修改。

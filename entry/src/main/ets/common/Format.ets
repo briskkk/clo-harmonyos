@@ -58,6 +58,15 @@ export function formatSignedAmount(amount: number): string {
   return '+' + grouped;
 }
 
+/**
+ * 服务端比值转成百分数再显示。0.0123 表示 +1.23%。
+ * 持仓 dayPnlPct、报价 changePct、收益曲线 pct / dailyPct 都是比值。
+ * 总览 dayPct、delta30Pct 已经是百分数，不要用这个函数。
+ */
+export function formatRatio(ratio: number): string {
+  return formatPercentPoints(ratio * 100);
+}
+
 /** percentPoints 已经是百分数，例如 -0.32 显示为 -0.32%。 */
 export function formatPercentPoints(percentPoints: number): string {
   if (!Number.isFinite(percentPoints)) {
@@ -118,4 +127,44 @@ export function formatBeijing(iso: string): string {
   const hour = pad2(shifted.getUTCHours());
   const minute = pad2(shifted.getUTCMinutes());
   return year + '-' + month + '-' + day + ' ' + hour + ':' + minute;
+}
+
+/** 北京时间日历日 YYYY-MM-DD。用 UTC+8 换算，不依赖设备时区。 */
+export function beijingDateKey(ms: number): string {
+  if (!Number.isFinite(ms)) {
+    return '';
+  }
+  const shifted = new Date(ms + 8 * 3600 * 1000);
+  const year = shifted.getUTCFullYear().toString();
+  const month = pad2(shifted.getUTCMonth() + 1);
+  const day = pad2(shifted.getUTCDate());
+  return year + '-' + month + '-' + day;
+}
+
+/** 北京时间月份 YYYY-MM。 */
+export function beijingMonthKey(ms: number): string {
+  const date = beijingDateKey(ms);
+  if (date.length < 7) {
+    return '';
+  }
+  return date.substring(0, 7);
+}
+
+/**
+ * 月份加减，返回 YYYY-MM。
+ * 与服务端 shiftMonthKey 一样用 UTC 日历进位，不依赖设备时区。
+ */
+export function shiftMonthKey(monthKey: string, delta: number): string {
+  if (!/^\d{4}-\d{2}$/.test(monthKey) || !Number.isFinite(delta)) {
+    return '';
+  }
+  const year = Number(monthKey.substring(0, 4));
+  const month = Number(monthKey.substring(5, 7));
+  if (!Number.isFinite(year) || !Number.isFinite(month) || month < 1 || month > 12) {
+    return '';
+  }
+  const shifted = new Date(Date.UTC(year, month - 1 + delta, 1));
+  const nextYear = shifted.getUTCFullYear().toString();
+  const nextMonth = pad2(shifted.getUTCMonth() + 1);
+  return nextYear + '-' + nextMonth;
 }
