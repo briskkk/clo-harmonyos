@@ -71,6 +71,76 @@ export function assetClassLabel(cls: string): string {
   return cls;
 }
 
+export function styleLabel(style: string): string {
+  if (style === 'GROWTH') {
+    return '成长';
+  }
+  if (style === 'VALUE') {
+    return '价值';
+  }
+  if (style === 'BALANCED') {
+    return '均衡';
+  }
+  if (style === 'QUANT') {
+    return '量化';
+  }
+  if (style === 'SECTOR_THEME') {
+    return '行业主题';
+  }
+  if (style === 'BROAD_INDEX') {
+    return '宽基指数';
+  }
+  if (style === 'SECTOR_INDEX') {
+    return '行业指数';
+  }
+  return style;
+}
+
+export function marketGroupLabel(group: string): string {
+  if (group === 'DOMESTIC') {
+    return '境内市场';
+  }
+  if (group === 'OFFSHORE') {
+    return '境外市场';
+  }
+  return group;
+}
+
+export function accountTypeLabel(type: string): string {
+  if (type === 'BROKERAGE') {
+    return '证券账户';
+  }
+  if (type === 'BANK') {
+    return '银行账户';
+  }
+  if (type === 'FUND') {
+    return '基金账户';
+  }
+  if (type === 'PROPERTY') {
+    return '不动产';
+  }
+  if (type === 'OTHER') {
+    return '其他';
+  }
+  return type;
+}
+
+export function benchmarkLabel(symbol: string): string {
+  if (symbol === 'sh000300') {
+    return '沪深300';
+  }
+  if (symbol === 'sh000001') {
+    return '上证指数';
+  }
+  if (symbol === 'sz399006') {
+    return '创业板指';
+  }
+  if (symbol === 'sh000688') {
+    return '科创50';
+  }
+  return symbol;
+}
+
 export function navSourceLabel(source: string): string {
   if (source === 'OFFICIAL') {
     return '官方净值';

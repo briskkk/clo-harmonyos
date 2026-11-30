@@ -13,6 +13,10 @@ export class PositionRow {
   source: string = '';
   confidencePct: number | null = null;
   manual: boolean = false;
+  style: string = '';
+  marketGroup: string = '';
+  strategyGroup: string = '';
+  tags: string[] = [];
 }
 
 export class TxRow {
@@ -26,9 +30,28 @@ export class TxRow {
   navSource: string = '';
   note: string = '';
   internal: boolean = false;
+  assetId: string = '';
   assetName: string = '';
   assetSymbol: string = '';
   assetCls: string = '';
+}
+
+export class AccountRow {
+  id: string = '';
+  name: string = '';
+  type: string = '';
+  institution: string = '';
+  currency: string = 'CNY';
+  marketValue: number | null = null;
+  dayPnl: number | null = null;
+  isSettlement: boolean = false;
+}
+
+export class LedgerAsset {
+  assetId: string = '';
+  symbol: string = '';
+  name: string = '';
+  cls: string = '';
 }
 
 export class SummaryData {
@@ -37,6 +60,9 @@ export class SummaryData {
   dayPnl: number | null = null;
   /** 服务端已换算成百分数。 */
   dayPct: number | null = null;
+  /** 服务端已换算成百分数，与 dayPct 相同。 */
+  delta30: number | null = null;
+  delta30Pct: number | null = null;
   investable: number | null = null;
   totalAssets: number | null = null;
   liabilities: number | null = null;
@@ -48,6 +74,7 @@ export class SummaryData {
   ledgerHash: string = '';
   ledgerTxCount: number | null = null;
   positions: PositionRow[] = [];
+  accounts: AccountRow[] = [];
   droppedPositions: number = 0;
 }
 

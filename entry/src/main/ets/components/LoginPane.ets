@@ -35,7 +35,7 @@ export struct LoginPane {
           .margin({ top: 8 })
           .width('100%')
 
-        Text('使用家庭账号登录。持仓和流水只读取账本，不在本机编造。')
+        Text('使用家庭账号登录。总览、持仓和流水只读取账本，不在本机编造。')
           .fontSize(15)
           .fontColor($r('app.color.muted'))
           .lineHeight(22)

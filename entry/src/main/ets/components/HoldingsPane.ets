@@ -1,7 +1,7 @@
 import { AppModel } from '../model/AppModel';
 import { PositionRow } from '../model/Rows';
-import { formatCny, formatPercentPoints, formatPlainAmount, formatQuantity, formatSignedAmount } from '../common/Format';
-import { assetClassLabel } from '../common/Labels';
+import { formatCny, formatQuantity, formatSignedAmount } from '../common/Format';
+import { assetClassLabel, marketGroupLabel, styleLabel } from '../common/Labels';
 import { ToneText } from './ToneText';
 
 @Component
@@ -9,116 +9,13 @@ export struct HoldingsPane {
   @ObjectLink model: AppModel;
   @State refreshing: boolean = false;
 
-  private money(value: number): string {
-    if (this.model.currency === 'CNY') {
-      return formatCny(value);
-    }
-    return formatPlainAmount(value) + ' ' + this.model.currency;
-  }
-
   private async reload(): Promise<void> {
     this.refreshing = true;
     try {
-      await this.model.loadSummary();
+      await this.model.refreshHome();
     } finally {
       this.refreshing = false;
     }
-  }
-
-  @Builder
-  metric(label: string, value: string) {
-    Column() {
-      Text(label)
-        .fontSize(12)
-        .fontColor($r('app.color.muted'))
-      Text(value)
-        .fontSize(15)
-        .fontWeight(FontWeight.Medium)
-        .fontColor($r('app.color.ink'))
-        .margin({ top: 4 })
-    }
-    .alignItems(HorizontalAlign.Start)
-    .layoutWeight(1)
-  }
-
-  @Builder
-  summaryCard() {
-    Column() {
-      Text('净资产')
-        .fontSize(13)
-        .fontColor($r('app.color.muted'))
-        .width('100%')
-      Text(this.model.netWorth === null ? '—' : this.money(this.model.netWorth))
-        .fontSize(36)
-        .fontWeight(FontWeight.Bold)
-        .fontColor($r('app.color.ink'))
-        .margin({ top: 4 })
-        .width('100%')
-
-      Row() {
-        Text('当日盈亏')
-          .fontSize(13)
-          .fontColor($r('app.color.muted'))
-        ToneText({
-          amount: this.model.dayPnl === null ? 0 : this.model.dayPnl,
-          missing: this.model.dayPnl === null,
-          text: this.model.dayPnl === null ? '—' : formatSignedAmount(this.model.dayPnl),
-          textSize: 16
-        })
-          .margin({ left: 8 })
-        if (this.model.dayPct !== null) {
-          ToneText({
-            amount: this.model.dayPct,
-            missing: false,
-            text: formatPercentPoints(this.model.dayPct),
-            textSize: 16
-          })
-            .margin({ left: 8 })
-        }
-      }
-      .width('100%')
-      .margin({ top: 12 })
-      .alignItems(VerticalAlign.Center)
-
-      Row() {
-        this.metric('可投资', this.model.investable === null ? '—' : this.money(this.model.investable))
-        this.metric('总资产', this.model.totalAssets === null ? '—' : this.money(this.model.totalAssets))
-      }
-      .width('100%')
-      .margin({ top: 18 })
-
-      Row() {
-        this.metric('负债', this.model.liabilities === null ? '—' : this.money(this.model.liabilities))
-        this.metric('现金', this.model.cashLiquidity === null ? '—' : this.money(this.model.cashLiquidity))
-      }
-      .width('100%')
-      .margin({ top: 12 })
-
-      if (this.model.inTransitTotal !== null && Math.abs(this.model.inTransitTotal) >= 0.005) {
-        Text('在途 ' + this.money(this.model.inTransitTotal) +
-          '（申购 ' + (this.model.inTransitPurchase === null ? '—' : this.money(this.model.inTransitPurchase)) +
-          ' · 赎回 ' + (this.model.inTransitRedemption === null ? '—' : this.money(this.model.inTransitRedemption)) + '）')
-          .fontSize(12)
-          .fontColor($r('app.color.muted'))
-          .margin({ top: 14 })
-          .width('100%')
-      }
-
-      if (this.model.updatedAt.length > 0 || this.model.ledgerNote.length > 0) {
-        Text((this.model.updatedAt.length > 0 ? '更新于 ' + this.model.updatedAt : '') +
-          (this.model.updatedAt.length > 0 && this.model.ledgerNote.length > 0 ? ' · ' : '') +
-          this.model.ledgerNote)
-          .fontSize(12)
-          .fontColor($r('app.color.muted'))
-          .margin({ top: 8 })
-          .width('100%')
-      }
-    }
-    .width('100%')
-    .padding(18)
-    .backgroundColor($r('app.color.card'))
-    .borderRadius(18)
-    .alignItems(HorizontalAlign.Start)
   }
 
   @Builder
@@ -169,6 +66,9 @@ export struct HoldingsPane {
       }
     }
     .width('100%')
+    .onClick(() => {
+      this.model.openDetail(item.assetId);
+    })
     .padding({ left: 16, right: 16, top: 14, bottom: 14 })
     .alignItems(HorizontalAlign.Start)
   }
@@ -177,6 +77,19 @@ export struct HoldingsPane {
     let text = assetClassLabel(item.cls);
     if (item.symbol.length > 0) {
       text += ' · ' + item.symbol;
+    }
+    if (item.marketGroup.length > 0) {
+      text += ' · ' + marketGroupLabel(item.marketGroup);
+    }
+    if (item.style.length > 0) {
+      text += ' · ' + styleLabel(item.style);
+    }
+    if (item.tags.length > 0) {
+      let tags = '';
+      for (let tagIndex = 0; tagIndex < item.tags.length; tagIndex++) {
+        tags += (tagIndex > 0 ? ' ' : '') + item.tags[tagIndex];
+      }
+      text += ' · ' + tags;
     }
     text += ' · 数量 ' + formatQuantity(item.quantity);
     if (item.availableQty !== null && item.availableQty !== item.quantity) {
@@ -227,14 +140,15 @@ export struct HoldingsPane {
   build() {
     Refresh({ refreshing: this.refreshing }) {
       List({ space: 0 }) {
-        if (!this.model.summaryLoaded && this.model.summaryError.length === 0) {
+        if (this.model.positions.length === 0 && !this.model.summaryLoaded && this.model.summaryError.length === 0 &&
+          this.model.positionsError.length === 0) {
           ListItem() {
             Column() {
               LoadingProgress()
                 .width(36)
                 .height(36)
                 .color($r('app.color.ink'))
-              Text('正在读取总览')
+              Text('正在读取持仓')
                 .fontSize(14)
                 .fontColor($r('app.color.muted'))
                 .margin({ top: 12 })
@@ -243,14 +157,15 @@ export struct HoldingsPane {
             .padding({ top: 48, bottom: 24 })
             .alignItems(HorizontalAlign.Center)
           }
-        } else if (!this.model.summaryLoaded && this.model.summaryError.length > 0) {
+        } else if (this.model.positions.length === 0 && !this.model.summaryLoaded &&
+          (this.model.summaryError.length > 0 || this.model.positionsError.length > 0)) {
           ListItem() {
             Column() {
-              Text('总览没有加载成功')
+              Text('持仓没有加载成功')
                 .fontSize(18)
                 .fontWeight(FontWeight.Medium)
                 .fontColor($r('app.color.ink'))
-              Text(this.model.summaryError)
+              Text(this.model.positionsError.length > 0 ? this.model.positionsError : this.model.summaryError)
                 .fontSize(14)
                 .fontColor($r('app.color.muted'))
                 .textAlign(TextAlign.Center)
@@ -268,10 +183,14 @@ export struct HoldingsPane {
             .alignItems(HorizontalAlign.Center)
           }
         } else {
-          ListItem() {
-            this.summaryCard()
+          if (this.model.positionsError.length > 0) {
+            ListItem() {
+              Text(this.model.positionsError)
+                .fontSize(12)
+                .fontColor($r('app.color.muted'))
+                .padding({ left: 20, right: 20, top: 12, bottom: 4 })
+            }
           }
-          .padding({ left: 16, right: 16, top: 8, bottom: 8 })
 
           if (this.model.droppedPositions > 0) {
             ListItem() {

@@ -60,19 +60,39 @@ test('client calls the documented session and ledger routes', () => {
   assert.match(api, /\/api\/auth\/login/);
   assert.match(api, /\/api\/auth\/logout/);
   assert.match(api, /\/api\/mobile\/summary/);
+  assert.match(api, /\/api\/positions/);
+  assert.match(api, /\/api\/intraday/);
+  assert.match(api, /\/api\/prices/);
+  assert.match(api, /\/api\/performance/);
+  assert.match(api, /\/api\/mobile\/returns-calendar/);
+  assert.match(api, /\/api\/assets/);
+  assert.match(api, /\/api\/monthly-trend/);
   assert.match(api, /\/api\/transactions/);
+  assert.match(api, /Idempotency-Key/);
   assert.match(api, /Bearer /);
   const config = read('entry/src/main/ets/common/AppConfig.ets');
   assert.match(config, /https:\/\/www\.huayanpei\.com/);
+  const draft = read('entry/src/main/ets/common/TxDraft.ets');
+  assert.match(draft, /keepIdempotencyKey/);
+  assert.match(draft, /navSource":"PENDING"/);
 });
 
 test('UI is zh-Hans and does not ship placeholder holdings', () => {
   const pages = [
     'entry/src/main/ets/pages/Index.ets',
     'entry/src/main/ets/components/LoginPane.ets',
+    'entry/src/main/ets/components/OverviewPane.ets',
     'entry/src/main/ets/components/HoldingsPane.ets',
+    'entry/src/main/ets/components/WatchPane.ets',
+    'entry/src/main/ets/components/PositionDetail.ets',
+    'entry/src/main/ets/components/RecordSheet.ets',
     'entry/src/main/ets/components/TransactionsPane.ets',
   ].map(read).join('\n');
+  assert.match(pages, /总览/);
+  assert.match(pages, /财富轨迹/);
+  assert.match(pages, /可自由投资/);
+  assert.match(pages, /看盘/);
+  assert.match(pages, /记一笔/);
   assert.match(pages, /还没有持仓/);
   assert.match(pages, /还没有流水/);
   assert.match(pages, /登录/);
