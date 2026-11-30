@@ -1,9 +1,17 @@
 import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 
 const DOMAIN = 0xF001;
 const TAG = 'FamilyWealth';
+const WINDOW_BACKGROUND_COLOR = '#F3EFE7';
+const WINDOW_STATE_ABNORMAL = 1300002;
+
+function isWindowStateAbnormal(error: Object): boolean {
+  const coded = error as BusinessError;
+  return coded.code === WINDOW_STATE_ABNORMAL;
+}
 
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
@@ -20,19 +28,24 @@ export default class EntryAbility extends UIAbility {
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
-    windowStage.getMainWindow((err, win) => {
-      if (err.code) {
-        hilog.error(DOMAIN, TAG, 'Failed to get the main window. Cause: %{public}s', JSON.stringify(err));
-        return;
-      }
-      win.setWindowBackgroundColor('#F3EFE7');
-    });
     windowStage.loadContent('pages/Index', (err) => {
       if (err.code) {
         hilog.error(DOMAIN, TAG, 'Failed to load the page. Cause: %{public}s', JSON.stringify(err));
         return;
       }
       hilog.info(DOMAIN, TAG, 'Succeeded in loading the page.');
+      // setWindowBackgroundColor throws 1300002 while uiContent is still null.
+      try {
+        const mainWindow = windowStage.getMainWindowSync();
+        mainWindow.setWindowBackgroundColor(WINDOW_BACKGROUND_COLOR);
+      } catch (error) {
+        if (!isWindowStateAbnormal(error as Object)) {
+          throw error;
+        }
+        hilog.error(DOMAIN, TAG, 'Failed to set the window background color. Cause: %{public}s', JSON.stringify(error));
+        return;
+      }
+      hilog.info(DOMAIN, TAG, 'Succeeded in setting the window background color.');
     });
   }
 

@@ -80,6 +80,24 @@ test('UI is zh-Hans and does not ship placeholder holdings', () => {
   assert.doesNotMatch(bundled, /贵州茅台|600519|AAPL|示例持仓|fake holding/i);
 });
 
+test('window background is set only after the page loads', () => {
+  const ability = read('entry/src/main/ets/entryability/EntryAbility.ets');
+  const loadAt = ability.indexOf("loadContent('pages/Index'");
+  const colorAt = ability.indexOf('setWindowBackgroundColor(');
+  assert.ok(loadAt > 0);
+  assert.ok(colorAt > loadAt, 'setWindowBackgroundColor runs after loadContent');
+  assert.equal(ability.slice(0, loadAt).includes('setWindowBackgroundColor'), false);
+  const beforeColor = ability.slice(loadAt, colorAt);
+  assert.match(beforeColor, /if \(err\.code\)/);
+  assert.match(beforeColor, /return;/);
+  assert.match(ability, /WINDOW_BACKGROUND_COLOR = '#F3EFE7'/);
+  assert.match(ability, /WINDOW_STATE_ABNORMAL = 1300002/);
+  const colorCall = ability.slice(colorAt, ability.indexOf('onWindowStageDestroy'));
+  assert.match(colorCall, /isWindowStateAbnormal/);
+  assert.match(colorCall, /throw error/);
+  assert.doesNotMatch(colorCall, /loadContent/);
+});
+
 test('source does not contain credentials', () => {
   const files = [
     'README.md',
