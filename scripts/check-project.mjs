@@ -32,8 +32,17 @@ test('HarmonyOS project files exist', () => {
   }
 });
 
-test('app display name and A-share colors come from the real clients', () => {
-  assert.match(read('AppScope/resources/base/element/string.json'), /家庭财富终端/);
+test('app display name is 复利生活 and A-share colors come from the real clients', () => {
+  const appStrings = read('AppScope/resources/base/element/string.json');
+  const moduleStrings = read('entry/src/main/resources/base/element/string.json');
+  const titles = [
+    'entry/src/main/ets/pages/Index.ets',
+    'entry/src/main/ets/components/LoginPane.ets',
+  ].map(read).join('\n');
+  assert.match(appStrings, /复利生活/);
+  assert.match(moduleStrings, /复利生活/);
+  assert.match(titles, /复利生活/);
+  assert.doesNotMatch(appStrings + moduleStrings + titles, /家庭财富终端/);
   const colors = JSON.parse(read('entry/src/main/resources/base/element/color.json'));
   const byName = new Map(colors.color.map((item) => [item.name, item.value]));
   const rise = byName.get('rise');

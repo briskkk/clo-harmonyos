@@ -1,6 +1,7 @@
 import { http } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { JSON } from '@kit.ArkTS';
 import { TX_PAGE_LIMIT, joinApi } from '../common/AppConfig';
 import { PositionRow, SummaryData, TxPage, TxRow } from '../model/Rows';
 
@@ -200,7 +201,7 @@ function parseJsonObject(text: string): Object | null {
     return null;
   }
   try {
-    const value: Object = JSON.parse(text) as Object;
+    const value: Object | null = JSON.parse(text);
     if (value === null || Array.isArray(value)) {
       return null;
     }

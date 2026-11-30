@@ -28,7 +28,7 @@ export struct LoginPane {
           .letterSpacing(2)
           .width('100%')
 
-        Text('家庭财富终端')
+        Text('复利生活')
           .fontSize(34)
           .fontWeight(FontWeight.Bold)
           .fontColor($r('app.color.ink'))

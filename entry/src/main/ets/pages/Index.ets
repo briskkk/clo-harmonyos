@@ -32,7 +32,7 @@ struct RootBody {
       if (this.model.phase === 'main') {
         Row() {
           Column() {
-            Text('家庭财富终端')
+            Text('复利生活')
               .fontSize(20)
               .fontWeight(FontWeight.Bold)
               .fontColor($r('app.color.ink'))
@@ -125,6 +125,11 @@ struct Index {
   }
 
   build() {
-    RootBody({ model: this.model })
+    Stack() {
+      RootBody({ model: this.model })
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor($r('app.color.page_background'))
   }
 }

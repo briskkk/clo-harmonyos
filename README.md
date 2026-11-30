@@ -1,8 +1,8 @@
-# 家庭财富终端 · HarmonyOS
+# 复利生活 · HarmonyOS
 
 Compound Life 的 HarmonyOS NEXT 客户端。界面为简体中文，涨红跌绿。账本、登录和行情都来自 [CLO WEB](https://github.com/briskkk/compounding-life-os)，默认连接 [https://www.huayanpei.com](https://www.huayanpei.com)。
 
-应用显示名「家庭财富终端」与 Mac 客户端 `productName` 相同。网页默认品牌名是 Compound Life。
+应用显示名是「复利生活」。网页默认品牌名是 Compound Life。
 
 这一版只做三件事：登录、查看持仓、查看流水。不在客户端计算资产，不编造持仓，也不提供下单或投资建议。
 

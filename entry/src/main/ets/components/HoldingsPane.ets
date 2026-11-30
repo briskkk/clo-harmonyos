@@ -63,7 +63,7 @@ export struct HoldingsPane {
           amount: this.model.dayPnl === null ? 0 : this.model.dayPnl,
           missing: this.model.dayPnl === null,
           text: this.model.dayPnl === null ? '—' : formatSignedAmount(this.model.dayPnl),
-          size: 16
+          textSize: 16
         })
           .margin({ left: 8 })
         if (this.model.dayPct !== null) {
@@ -71,7 +71,7 @@ export struct HoldingsPane {
             amount: this.model.dayPct,
             missing: false,
             text: formatPercentPoints(this.model.dayPct),
-            size: 16
+            textSize: 16
           })
             .margin({ left: 8 })
         }
@@ -152,7 +152,7 @@ export struct HoldingsPane {
             amount: item.dayPnl === null ? 0 : item.dayPnl,
             missing: item.dayPnl === null,
             text: this.pnlText(item),
-            size: 13
+            textSize: 13
           })
             .margin({ top: 4 })
         }
