@@ -32,7 +32,7 @@ struct RootBody {
       if (this.model.phase === 'main') {
         Row() {
           Column() {
-            Text('家庭财富终端')
+            Text('复利生活')
               .fontSize(20)
               .fontWeight(FontWeight.Bold)
               .fontColor($r('app.color.ink'))

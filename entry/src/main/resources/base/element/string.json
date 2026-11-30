@@ -2,7 +2,7 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "家庭财富终端"
+      "value": "复利生活"
     },
     {
       "name": "EntryAbility_desc",
@@ -10,7 +10,7 @@
     },
     {
       "name": "EntryAbility_label",
-      "value": "家庭财富终端"
+      "value": "复利生活"
     }
   ]
 }
